@@ -1,0 +1,32 @@
+# Training Hyperparameters
+batch_size = 10
+epochs = 50 
+initial_momentum = 0.5
+final_momentum = 0.9
+momentum_switch_epoch = 5 # Switch early (e.g., epoch 5) as learning is fast on small data
+
+# Set initial momentum in the object
+rbm.momentum = initial_momentum
+
+print(f"Starting training with Momentum = {rbm.momentum}")
+
+for epoch in range(epochs):
+    epoch_error = 0.0
+    
+    # --- MOMENTUM SCHEDULE ---
+    if epoch == momentum_switch_epoch:
+        rbm.momentum = final_momentum
+        print(f"!!! Switching Momentum to {rbm.momentum} !!!")
+    
+    # Batch Loop
+    for i in range(0, len(data_tensor), batch_size):
+        batch = data_tensor[i : i + batch_size]
+        
+        # The Step (Updates weights internally using self.momentum)
+        error = rbm.contrastive_divergence_step(batch)
+        epoch_error += error.item()
+        
+    print(f"Epoch {epoch+1}: Reconstruction Error = {epoch_error / len(data_tensor):.4f}")
+
+    # this is to ensure the momentum picks up pace over time
+    
